@@ -33,6 +33,7 @@ import uvicorn
 from .api.endpoints import router
 from .config import MLXServerConfig, ModelEntryConfig, MultiModelServerConfig
 from .core.handler_process import HandlerProcessProxy
+from .core.mlx_memory import apply_mlx_cache_limit
 from .core.model_registry import ModelRegistry
 from .version import __version__
 
@@ -177,6 +178,7 @@ def create_lifespan(config_args: MLXServerConfig):
 
             logger.info(f"Initializing MLX handler with model path: {model_cfg.model_path}")
 
+            apply_mlx_cache_limit(model_cfg.mlx_cache_limit_gb)
             handler = create_handler_from_config(model_cfg)
             await handler.initialize(
                 {

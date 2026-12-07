@@ -256,6 +256,7 @@ def _handler_worker(
     import mlx.core as mx
 
     from app.config import ModelEntryConfig
+    from app.core.mlx_memory import apply_mlx_cache_limit
     from app.server import create_handler_from_config
 
     # Remember the parent PID so the request loop can detect if the
@@ -300,6 +301,7 @@ def _handler_worker(
         # ------------------------------------------------------------------
         try:
             await asyncio.to_thread(_ensure_model_downloaded, model_cfg.model_path, response_queue)
+            apply_mlx_cache_limit(model_cfg.mlx_cache_limit_gb)
             handler = create_handler_from_config(model_cfg)
             await handler.initialize(queue_config)
             response_queue.put({"type": "ready", "success": True})

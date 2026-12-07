@@ -60,6 +60,9 @@ class MLXServerConfig:
     draft_model_path: str | None = None
     num_draft_tokens: int = 2
 
+    # MLX buffer-cache limit for the model's process (GB); None keeps MLX's default
+    mlx_cache_limit_gb: float | None = None
+
     # KV cache quantization
     kv_bits: int | None = None
     kv_group_size: int = 64
@@ -199,6 +202,7 @@ class MLXServerConfig:
             prompt_cache_dir=self.prompt_cache_dir,
             draft_model_path=self.draft_model_path,
             num_draft_tokens=self.num_draft_tokens,
+            mlx_cache_limit_gb=self.mlx_cache_limit_gb,
             kv_bits=self.kv_bits,
             kv_group_size=self.kv_group_size,
             quantized_kv_start=self.quantized_kv_start,
@@ -282,6 +286,9 @@ class ModelEntryConfig:
     on_demand: bool = False
     on_demand_idle_timeout: int = 60  # seconds before unloading idle on-demand model
 
+    # MLX buffer-cache limit for this model's process (GB); None keeps MLX's default
+    mlx_cache_limit_gb: float | None = None
+
     # LM / multimodal options
     disable_auto_resize: bool = False
     enable_auto_tool_choice: bool = False
@@ -324,6 +331,13 @@ class ModelEntryConfig:
             msg = (
                 f"Invalid model_type '{self.model_type}' for model '{self.model_path}'. "
                 f"Must be one of {sorted(VALID_MODEL_TYPES)}."
+            )
+            raise ValueError(msg)
+
+        if self.mlx_cache_limit_gb is not None and self.mlx_cache_limit_gb < 0:
+            msg = (
+                f"Invalid mlx_cache_limit_gb {self.mlx_cache_limit_gb} for model "
+                f"'{self.model_path}'. Must be 0 or greater."
             )
             raise ValueError(msg)
 

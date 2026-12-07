@@ -292,6 +292,12 @@ def cli():
     help="Number of draft tokens per step when using speculative decoding (--draft-model-path). Only supported with model type 'lm'. Default is 2.",
 )
 @click.option(
+    "--mlx-cache-limit-gb",
+    default=None,
+    type=float,
+    help="Cap MLX's buffer cache for the model's process, in GB (0 disables it). MLX otherwise keeps freed buffers, holding a model's peak working set until the process exits. Default: MLX's own limit.",
+)
+@click.option(
     "--kv-bits",
     default=None,
     type=int,
@@ -424,6 +430,7 @@ def launch(
     prompt_cache_dir,
     draft_model_path,
     num_draft_tokens,
+    mlx_cache_limit_gb,
     kv_bits,
     kv_group_size,
     quantized_kv_start,
@@ -500,6 +507,7 @@ def launch(
         prompt_cache_dir=prompt_cache_dir,
         draft_model_path=draft_model_path,
         num_draft_tokens=num_draft_tokens,
+        mlx_cache_limit_gb=mlx_cache_limit_gb,
         kv_bits=kv_bits,
         kv_group_size=kv_group_size,
         quantized_kv_start=quantized_kv_start,

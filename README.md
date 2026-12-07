@@ -252,6 +252,7 @@ The request `model` should be the model path, `--served-model-name`, or YAML `se
 | `--repetition-penalty` | `1.0` | Default repetition penalty |
 | `--config-name` | model-dependent | Image model preset |
 | `--quantize` | unset | Image model quantization: `4`, `8`, or `16` |
+| `--mlx-cache-limit-gb` | MLX default | Cap MLX's buffer cache for the model's process (`0` disables it). MLX otherwise keeps freed buffers, holding the model's peak working set until the process exits; one 1024x1024 Z-Image-Turbo generation held 49 GB, and a 2 GB limit brought it to 7 GB at the same speed |
 | `--log-level` | `INFO` | `DEBUG`, `INFO`, `WARNING`, `ERROR`, `CRITICAL` |
 | `--no-log-file` | `false` | Disable file logging |
 
@@ -321,6 +322,7 @@ Important YAML keys:
 | `kv_bits`, `kv_group_size`, `quantized_kv_start` | KV cache quantization |
 | `default_max_tokens` | Default generated tokens |
 | `on_demand`, `on_demand_idle_timeout` | Load large models only when requested |
+| `mlx_cache_limit_gb` | Cap MLX's buffer cache for this model's process, in GB (see `--mlx-cache-limit-gb`) |
 
 In multi-model mode, each model runs in a spawned subprocess. This isolates MLX/Metal runtime state and avoids process-fork semaphore issues on macOS.
 

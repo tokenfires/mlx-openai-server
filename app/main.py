@@ -123,6 +123,8 @@ def print_startup_banner(config_args: MLXServerConfig) -> None:
                 f"prefill={config_args.batch_prefill_size}, "
                 f"prefill_step={config_args.batch_prefill_step_size}"
             )
+    if config_args.mlx_cache_limit_gb is not None:
+        logger.info(f"💾 MLX Cache Limit: {config_args.mlx_cache_limit_gb} GB")
     logger.info(f"📝 Log Level: {config_args.log_level}")
     if config_args.no_log_file:
         logger.info("📝 File Logging: Disabled")
@@ -199,6 +201,8 @@ def _model_entry_extras(m: ModelEntryConfig) -> list[tuple[str, object]]:
         extras.append(("auto_resize", False))
     if m.on_demand:
         extras.append(("on_demand", f"idle_timeout={m.on_demand_idle_timeout}s"))
+    if m.mlx_cache_limit_gb is not None:
+        extras.append(("mlx_cache_limit", f"{m.mlx_cache_limit_gb} GB"))
     if m.debug:
         extras.append(("debug", True))
     return extras
